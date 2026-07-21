@@ -1,0 +1,28 @@
+{
+  "metric": "request_latency_ms",
+  "unit": "ms",
+  "data": {
+    "api-gateway": [
+      {"timestamp": "14:00", "value": 45}, {"timestamp": "14:05", "value": 42},
+      {"timestamp": "14:10", "value": 48}, {"timestamp": "14:15", "value": 44},
+      {"timestamp": "14:20", "value": 46}, {"timestamp": "14:25", "value": 43},
+      {"timestamp": "14:30", "value": 2500}, {"timestamp": "14:35", "value": 5001},
+      {"timestamp": "14:40", "value": 5003}, {"timestamp": "14:45", "value": 5000}
+    ],
+    "payment-service": [
+      {"timestamp": "14:00", "value": 200}, {"timestamp": "14:05", "value": 195},
+      {"timestamp": "14:10", "value": 210}, {"timestamp": "14:15", "value": 198},
+      {"timestamp": "14:20", "value": 205}, {"timestamp": "14:25", "value": 250},
+      {"timestamp": "14:30", "value": 5200}, {"timestamp": "14:32", "value": 15000},
+      {"timestamp": "14:35", "value": 15000}, {"timestamp": "14:40", "value": 15000},
+      {"timestamp": "14:45", "value": 15000}
+    ],
+    "database-service": [
+      {"timestamp": "14:00", "value": 12}, {"timestamp": "14:05", "value": 10},
+      {"timestamp": "14:10", "value": 14}, {"timestamp": "14:15", "value": 11},
+      {"timestamp": "14:20", "value": 13}, {"timestamp": "14:25", "value": 15},
+      {"timestamp": "14:30", "value": 2800}, {"timestamp": "14:35", "value": 5000},
+      {"timestamp": "14:40", "value": 5000}, {"timestamp": "14:45", "value": 5000}
+    ]
+  }
+}

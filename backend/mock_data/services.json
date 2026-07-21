@@ -1,0 +1,52 @@
+{
+  "services": [
+    {
+      "name": "api-gateway",
+      "status": "degraded",
+      "dependencies": ["payment-service", "user-service", "inventory-service"],
+      "port": 8080,
+      "health_endpoint": "/health",
+      "description": "Main API gateway handling all incoming HTTP traffic"
+    },
+    {
+      "name": "payment-service",
+      "status": "critical",
+      "dependencies": ["database-service", "stripe-gateway"],
+      "port": 8081,
+      "health_endpoint": "/health",
+      "description": "Handles payment processing, refunds, and billing"
+    },
+    {
+      "name": "database-service",
+      "status": "critical",
+      "dependencies": [],
+      "port": 5432,
+      "health_endpoint": "/health",
+      "description": "PostgreSQL database with connection pooling via PgBouncer"
+    },
+    {
+      "name": "user-service",
+      "status": "healthy",
+      "dependencies": ["database-service"],
+      "port": 8082,
+      "health_endpoint": "/health",
+      "description": "User authentication, profiles, and session management"
+    },
+    {
+      "name": "inventory-service",
+      "status": "healthy",
+      "dependencies": ["database-service"],
+      "port": 8083,
+      "health_endpoint": "/health",
+      "description": "Product inventory tracking and stock management"
+    },
+    {
+      "name": "notification-service",
+      "status": "healthy",
+      "dependencies": [],
+      "port": 8084,
+      "health_endpoint": "/health",
+      "description": "Email, SMS, and push notification delivery"
+    }
+  ]
+}

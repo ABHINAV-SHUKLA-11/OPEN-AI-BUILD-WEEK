@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Commander | AI-Powered Incident Response</title>
+    <meta name="description" content="AI-powered multi-agent incident response system that helps on-call engineers diagnose and resolve production outages in real-time.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚨</text></svg>">
+</head>
+<body>
+<div class="app" id="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span class="logo-dot"></span>
+            <h1>Incident Commander</h1>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" id="nav-dashboard">📊 Dashboard</button>
+            <button class="nav-item" id="nav-incidents">🚨 Active Incidents</button>
+            <button class="nav-item" id="nav-services">🔗 Services</button>
+            <button class="nav-item" id="nav-postmortems">📝 Postmortems</button>
+        </nav>
+
+        <div class="sidebar-services">
+            <h3>Service Health</h3>
+            <div id="service-list">
+                <div class="service-item"><span class="status-dot degraded"></span> api-gateway</div>
+                <div class="service-item"><span class="status-dot critical"></span> payment-service</div>
+                <div class="service-item"><span class="status-dot critical"></span> database-service</div>
+                <div class="service-item"><span class="status-dot healthy"></span> user-service</div>
+                <div class="service-item"><span class="status-dot healthy"></span> inventory-service</div>
+                <div class="service-item"><span class="status-dot healthy"></span> notification-service</div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="btn-simulate" id="btn-simulate" onclick="simulateOutage()">
+                🚨 Simulate Outage
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-left">
+                <span class="header-title" id="header-title">Dashboard</span>
+                <span class="header-badge sev-badge sev-1" id="header-badge" style="display:none">
+                    ● ACTIVE INCIDENT
+                </span>
+            </div>
+            <div class="header-right">
+                <span style="font-size:12px;color:var(--text-muted)" id="header-time"></span>
+            </div>
+        </header>
+
+        <!-- DEMO BANNER -->
+        <div class="demo-banner" id="demo-banner" style="display:none">
+            ✨ Running in demo mode — connect backend at localhost:8000 for full AI experience
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div class="dashboard" id="dashboard-view">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Total Services</span>
+                        <span style="font-size:20px">🔗</span>
+                    </div>
+                    <div class="card-value">6</div>
+                    <div class="card-subtitle">Across 3 service groups</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Healthy</span>
+                        <span style="font-size:20px">✅</span>
+                    </div>
+                    <div class="card-value" style="color:var(--healthy)">3</div>
+                    <div class="card-subtitle">user, inventory, notification</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Degraded</span>
+                        <span style="font-size:20px">⚠️</span>
+                    </div>
+                    <div class="card-value" style="color:var(--degraded)">1</div>
+                    <div class="card-subtitle">api-gateway</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Critical</span>
+                        <span style="font-size:20px">🔴</span>
+                    </div>
+                    <div class="card-value" style="color:var(--critical)">2</div>
+                    <div class="card-subtitle">payment-service, database-service</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Active Incidents</span>
+                        <span style="font-size:20px">🚨</span>
+                    </div>
+                    <div class="card-value" id="incident-count">0</div>
+                    <div class="card-subtitle">Click "Simulate Outage" to start</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">AI Agents</span>
+                        <span style="font-size:20px">🤖</span>
+                    </div>
+                    <div class="card-value" style="color:var(--accent-purple)">4</div>
+                    <div class="card-subtitle">Triage → Diagnosis → Fix → Postmortem</div>
+                </div>
+            </div>
+
+            <div class="empty-state" style="margin-top:60px">
+                <div class="icon">🛡️</div>
+                <h3>All Systems Monitored</h3>
+                <p>Click <strong>"Simulate Outage"</strong> in the sidebar to trigger a demo incident and watch the AI agents investigate in real-time.</p>
+            </div>
+        </div>
+
+        <!-- WAR ROOM VIEW (hidden until incident starts) -->
+        <div class="war-room" id="warroom-view" style="display:none">
+            <!-- LEFT: Chat Panel -->
+            <div class="chat-panel">
+                <!-- Pipeline Progress -->
+                <div class="pipeline-progress">
+                    <div class="pipeline-step" id="step-triage">🔍 Triage</div>
+                    <div class="pipeline-connector" id="conn-1"></div>
+                    <div class="pipeline-step" id="step-diagnosis">🔬 Diagnosis</div>
+                    <div class="pipeline-connector" id="conn-2"></div>
+                    <div class="pipeline-step" id="step-fix">🔧 Fix</div>
+                    <div class="pipeline-connector" id="conn-3"></div>
+                    <div class="pipeline-step" id="step-postmortem">📝 Postmortem</div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Messages will be added dynamically -->
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-bar">
+                    <button class="btn-icon" title="Upload screenshot" onclick="document.getElementById('file-input').click()">📸</button>
+                    <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleScreenshot(event)">
+                    <button class="btn-icon" id="btn-voice" title="Voice input" onclick="toggleVoice()">🎙️</button>
+                    <input type="text" id="chat-input" placeholder="Describe the issue or add context..." onkeydown="if(event.key==='Enter')sendMessage()">
+                    <button class="btn-icon btn-send" title="Send" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: Context Panel -->
+            <div class="context-panel">
+                <div class="tab-bar">
+                    <button class="tab active" onclick="switchTab('timeline')">📋 Timeline</button>
+                    <button class="tab" onclick="switchTab('diagnosis')">🔬 Diagnosis</button>
+                    <button class="tab" onclick="switchTab('fix')">🔧 Fix</button>
+                    <button class="tab" onclick="switchTab('postmortem')">📝 Postmortem</button>
+                </div>
+
+                <!-- Timeline Tab -->
+                <div class="tab-content" id="tab-timeline">
+                    <div class="timeline" id="timeline-list">
+                        <div class="empty-state">
+                            <div class="icon">📋</div>
+                            <p>Timeline will populate as the investigation progresses...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnosis Tab -->
+                <div class="tab-content" id="tab-diagnosis" style="display:none">
+                    <div id="diagnosis-content">
+                        <div class="empty-state">
+                            <div class="icon">🔬</div>
+                            <p>Waiting for diagnosis agent to investigate...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fix Tab -->
+                <div class="tab-content" id="tab-fix" style="display:none">
+                    <div id="fix-content">
+                        <div class="empty-state">
+                            <div class="icon">🔧</div>
+                            <p>Waiting for fix suggestions...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Postmortem Tab -->
+                <div class="tab-content" id="tab-postmortem" style="display:none">
+                    <div id="postmortem-content">
+                        <div class="empty-state">
+                            <div class="icon">📝</div>
+                            <p>Postmortem will be generated after resolution...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+// ==========================================
+// INCIDENT COMMANDER — Frontend Application
+// ==========================================
+
+const API_BASE = 'http://localhost:8000';
+const WS_BASE = 'ws://localhost:8000';
+
+// State
+let activeIncident = null;
+let demoMode = false;
+let ws = null;
+let isRecording = false;
+let mediaRecorder = null;
+let audioChunks = [];
+
+// =================== CLOCK ===================
+function updateClock() {
+    const now = new Date();
+    document.getElementById('header-time').textContent = now.toLocaleTimeString('en-US', { hour12: false }) + ' UTC';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// =================== SIMULATE OUTAGE ===================
+async function simulateOutage() {
+    const btn = document.getElementById('btn-simulate');
+    btn.disabled = true;
+    btn.textContent = '⏳ Starting...';
+
+    try {
+        const response = await fetch(`${API_BASE}/api/demo/simulate-outage`, { method: 'POST' });
+        const data = await response.json();
+        activeIncident = data.incident;
+        startWarRoom(activeIncident);
+        connectWebSocket(activeIncident.id, activeIncident.description);
+    } catch (err) {
+        console.warn('Backend not available, running demo mode:', err);
+        demoMode = true;
+        document.getElementById('demo-banner').style.display = 'block';
+        activeIncident = {
+            id: 'demo-001',
+            title: '🚨 Payment API Error Rate > 50%',
+            description: 'Payment API error rate has exceeded 50%. Customers cannot checkout.',
+            status: 'active'
+        };
+        startWarRoom(activeIncident);
+        runDemoMode();
+    }
+
+    btn.textContent = '🚨 Incident Active';
+}
+
+// =================== WAR ROOM ===================
+function startWarRoom(incident) {
+    document.getElementById('dashboard-view').style.display = 'none';
+    document.getElementById('warroom-view').style.display = 'flex';
+    document.getElementById('header-title').textContent = incident.title;
+    document.getElementById('header-badge').style.display = 'inline-flex';
+    document.getElementById('incident-count').textContent = '1';
+
+    addMessage('system', `🚨 Incident created: ${incident.title}`);
+    addTimelineItem('error', new Date().toLocaleTimeString(), 'Alert triggered: Payment API error rate > 50%');
+}
+
+// =================== WEBSOCKET ===================
+function connectWebSocket(incidentId, description) {
+    ws = new WebSocket(`${WS_BASE}/ws/incident/${incidentId}`);
+
+    ws.onopen = () => {
+        console.log('WebSocket connected');
+        ws.send(JSON.stringify({ description: description, additional_context: '' }));
+    };
+
+    ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        handlePipelineMessage(data);
+    };
+
+    ws.onerror = (err) => {
+        console.warn('WebSocket error, switching to demo mode:', err);
+        if (!demoMode) {
+            demoMode = true;
+            document.getElementById('demo-banner').style.display = 'block';
+            runDemoMode();
+        }
+    };
+
+    ws.onclose = () => { console.log('WebSocket closed'); };
+}
+
+// =================== PIPELINE MESSAGE HANDLER ===================
+function handlePipelineMessage(data) {
+    switch(data.type) {
+        case 'triage_start':
+            setStageActive('triage');
+            addMessage('agent', data.message, 'Triage Agent');
+            addTimelineItem('warning', new Date().toLocaleTimeString(), 'Triage agent activated');
+            break;
+
+        case 'triage_result':
+            setStageComplete('triage');
+            renderTriageResult(data.data, data.tool_calls || []);
+            addTimelineItem('error', new Date().toLocaleTimeString(),
+                `Severity: ${data.data.severity} — ${data.data.category}`);
+            break;
+
+        case 'diagnosis_start':
+            setStageActive('diagnosis');
+            addMessage('agent', data.message, 'Diagnosis Agent');
+            addTimelineItem('warning', new Date().toLocaleTimeString(), 'Diagnosis agent investigating');
+            break;
+
+        case 'diagnosis_result':
+            setStageComplete('diagnosis');
+            renderDiagnosisResult(data.data, data.tool_calls || []);
+            addTimelineItem('error', new Date().toLocaleTimeString(),
+                `Root cause identified: ${(data.data.root_cause || '').substring(0, 80)}...`);
+            break;
+
+        case 'fix_start':
+            setStageActive('fix');
+            addMessage('agent', data.message, 'Fix Agent');
+            addTimelineItem('warning', new Date().toLocaleTimeString(), 'Fix agent searching runbooks');
+            break;
+
+        case 'fix_result':
+            setStageComplete('fix');
+            renderFixResult(data.data, data.tool_calls || []);
+            addTimelineItem('success', new Date().toLocaleTimeString(), 'Fix suggested — ready to apply');
+            break;
+
+        case 'postmortem_start':
+            setStageActive('postmortem');
+            addMessage('agent', data.message, 'Postmortem Agent');
+            break;
+
+        case 'postmortem_result':
+            setStageComplete('postmortem');
+            renderPostmortem(data.data);
+            addTimelineItem('success', new Date().toLocaleTimeString(), 'Postmortem generated');
+            break;
+
+        case 'pipeline_complete':
+            addMessage('system', '✅ ' + data.message);
+            addTimelineItem('success', new Date().toLocaleTimeString(), 'Incident response pipeline complete');
+            document.getElementById('header-badge').innerHTML = '● RESOLVED';
+            document.getElementById('header-badge').className = 'header-badge sev-badge sev-3';
+            break;
+
+        case 'error':
+            addMessage('error', '❌ ' + data.message);
+            break;
+    }
+}
+
+// =================== RENDER TRIAGE ===================
+function renderTriageResult(data, toolCalls) {
+    // Show tool calls
+    toolCalls.forEach(tc => {
+        addToolCall(`${tc.tool}(${JSON.stringify(tc.args)})`);
+    });
+
+    const sevClass = (data.severity || '').includes('1') ? 'sev-1' : (data.severity || '').includes('2') ? 'sev-2' : 'sev-3';
+
+    let html = `<div class="agent-label">🔍 Triage Agent</div>`;
+    html += `<div style="margin:8px 0"><span class="sev-badge ${sevClass}">${data.severity}</span></div>`;
+    html += `<div style="margin:4px 0"><strong>Category:</strong> ${data.category}</div>`;
+    html += `<div style="margin:4px 0"><strong>Affected:</strong> ${(data.affected_services || []).join(', ')}</div>`;
+    html += `<div style="margin:4px 0"><strong>Impact:</strong> ${data.impact_summary}</div>`;
+    if (data.immediate_actions && data.immediate_actions.length > 0) {
+        html += `<div style="margin:8px 0"><strong>Immediate Actions:</strong><ul style="margin:4px 0 0 16px">`;
+        data.immediate_actions.forEach(a => { html += `<li style="margin:2px 0;font-size:12px">${a}</li>`; });
+        html += `</ul></div>`;
+    }
+    if (data.confidence) {
+        html += `<div style="margin:8px 0"><strong>Confidence:</strong> ${Math.round(data.confidence * 100)}%</div>`;
+        html += `<div class="confidence-bar"><div class="confidence-fill" style="width:${data.confidence * 100}%"></div></div>`;
+    }
+    addRichMessage(html);
+}
+
+// =================== RENDER DIAGNOSIS ===================
+function renderDiagnosisResult(data, toolCalls) {
+    toolCalls.forEach(tc => {
+        addToolCall(`${tc.tool}(${JSON.stringify(tc.args)})`);
+    });
+
+    let chatHtml = `<div class="agent-label">🔬 Diagnosis Agent</div>`;
+    chatHtml += `<div style="margin:8px 0"><strong>Root Cause:</strong> ${data.root_cause}</div>`;
+    if (data.confidence) {
+        chatHtml += `<div style="margin:4px 0"><strong>Confidence:</strong> ${Math.round(data.confidence * 100)}%</div>`;
+        chatHtml += `<div class="confidence-bar"><div class="confidence-fill" style="width:${data.confidence * 100}%"></div></div>`;
+    }
+    addRichMessage(chatHtml);
+
+    // Update diagnosis tab
+    let tabHtml = '';
+    tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Root Cause</div>`;
+    tabHtml += `<div class="diagnosis-value">${data.root_cause}</div></div>`;
+
+    if (data.evidence && data.evidence.length > 0) {
+        tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Evidence</div>`;
+        data.evidence.forEach(e => {
+            tabHtml += `<div class="evidence-card"><div class="evidence-source">📄 ${e.source}</div>`;
+            tabHtml += `<div>${e.finding}</div>`;
+            if (e.timestamp) tabHtml += `<div class="timeline-time">${e.timestamp}</div>`;
+            tabHtml += `</div>`;
+        });
+        tabHtml += `</div>`;
+    }
+
+    if (data.confidence) {
+        tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Confidence</div>`;
+        tabHtml += `<div class="confidence-bar"><div class="confidence-fill" style="width:${data.confidence * 100}%"></div></div>`;
+        tabHtml += `<div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${Math.round(data.confidence * 100)}%</div></div>`;
+    }
+
+    if (data.timeline && data.timeline.length > 0) {
+        tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Event Timeline</div>`;
+        data.timeline.forEach(t => {
+            tabHtml += `<div style="font-size:12px;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-subtle)">• ${t}</div>`;
+        });
+        tabHtml += `</div>`;
+    }
+
+    document.getElementById('diagnosis-content').innerHTML = tabHtml;
+}
+
+// =================== RENDER FIX ===================
+function renderFixResult(data, toolCalls) {
+    toolCalls.forEach(tc => {
+        addToolCall(`${tc.tool}(${JSON.stringify(tc.args)})`);
+    });
+
+    let chatHtml = `<div class="agent-label">🔧 Fix Agent</div>`;
+    chatHtml += `<div style="margin:8px 0"><strong>${data.summary}</strong></div>`;
+    chatHtml += `<div style="margin:4px 0">Risk: <span class="risk-badge ${(data.risk_level||'').toLowerCase()}">${data.risk_level}</span></div>`;
+    chatHtml += `<div style="margin:4px 0;font-size:12px;color:var(--text-secondary)">⏱ Recovery: ${data.estimated_recovery_time}</div>`;
+    addRichMessage(chatHtml);
+
+    // Update fix tab
+    let tabHtml = '';
+    tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Summary</div>`;
+    tabHtml += `<div class="diagnosis-value">${data.summary}</div></div>`;
+
+    if (data.steps && data.steps.length > 0) {
+        tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Steps</div>`;
+        data.steps.forEach((s, i) => {
+            tabHtml += `<div style="font-size:13px;padding:6px 0;color:var(--text-secondary)"><strong style="color:var(--accent-blue)">${i + 1}.</strong> ${s}</div>`;
+        });
+        tabHtml += `</div>`;
+    }
+
+    if (data.commands && data.commands.length > 0) {
+        tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Commands</div>`;
+        data.commands.forEach(cmd => {
+            tabHtml += `<div class="command-block"><button class="btn-copy" onclick="copyCommand(this, '${cmd.replace(/'/g, "\\'")}')">Copy</button>${cmd}</div>`;
+        });
+        tabHtml += `</div>`;
+    }
+
+    if (data.rollback_plan) {
+        tabHtml += `<div class="diagnosis-section"><div class="diagnosis-label">Rollback Plan</div>`;
+        tabHtml += `<div class="command-block"><button class="btn-copy" onclick="copyCommand(this, '${data.rollback_plan.replace(/'/g, "\\'")}')">Copy</button>${data.rollback_plan}</div></div>`;
+    }
+
+    tabHtml += `<div class="diagnosis-section" style="display:flex;gap:16px">`;
+    tabHtml += `<div><div class="diagnosis-label">Risk Level</div><span class="risk-badge ${(data.risk_level||'').toLowerCase()}">${data.risk_level}</span></div>`;
+    tabHtml += `<div><div class="diagnosis-label">Recovery Time</div><div style="font-size:13px;color:var(--text-primary)">${data.estimated_recovery_time}</div></div>`;
+    tabHtml += `</div>`;
+
+    document.getElementById('fix-content').innerHTML = tabHtml;
+}
+
+// =================== RENDER POSTMORTEM ===================
+function renderPostmortem(data) {
+    let chatHtml = `<div class="agent-label">📝 Postmortem Agent</div>`;
+    chatHtml += `<div style="margin:8px 0"><strong>${data.title}</strong></div>`;
+    chatHtml += `<div style="margin:4px 0;font-size:12px;color:var(--text-secondary)">${data.executive_summary}</div>`;
+    addRichMessage(chatHtml);
+
+    // Update postmortem tab
+    let tabHtml = `<div class="postmortem-content">`;
+    tabHtml += `<h2>${data.title}</h2>`;
+    tabHtml += `<p style="color:var(--text-secondary);margin-bottom:16px">${data.executive_summary}</p>`;
+
+    if (data.timeline && data.timeline.length > 0) {
+        tabHtml += `<h3>📋 Timeline</h3><ul>`;
+        data.timeline.forEach(t => { tabHtml += `<li>${t}</li>`; });
+        tabHtml += `</ul>`;
+    }
+
+    tabHtml += `<h3>🔬 Root Cause</h3><p style="color:var(--text-secondary)">${data.root_cause}</p>`;
+    tabHtml += `<h3>💥 Impact</h3><p style="color:var(--text-secondary)">${data.impact}</p>`;
+    tabHtml += `<h3>✅ Resolution</h3><p style="color:var(--text-secondary)">${data.resolution}</p>`;
+
+    if (data.action_items && data.action_items.length > 0) {
+        tabHtml += `<h3>📌 Action Items</h3>`;
+        data.action_items.forEach(item => {
+            const pClass = (item.priority || '').toLowerCase().includes('0') ? 'p0' : (item.priority || '').toLowerCase().includes('1') ? 'p1' : 'p2';
+            tabHtml += `<div class="action-item"><span class="action-priority ${pClass}">${item.priority}</span>`;
+            tabHtml += `<div><div style="color:var(--text-primary)">${item.description}</div>`;
+            tabHtml += `<div style="font-size:11px;color:var(--text-muted);margin-top:2px">${item.assignee} • Due: ${item.due_date}</div></div></div>`;
+        });
+    }
+
+    if (data.lessons_learned && data.lessons_learned.length > 0) {
+        tabHtml += `<h3>💡 Lessons Learned</h3><ul>`;
+        data.lessons_learned.forEach(l => { tabHtml += `<li>${l}</li>`; });
+        tabHtml += `</ul>`;
+    }
+
+    tabHtml += `</div>`;
+    document.getElementById('postmortem-content').innerHTML = tabHtml;
+}
+
+// =================== PIPELINE STEP UI ===================
+function setStageActive(stage) {
+    document.getElementById(`step-${stage}`).classList.add('active');
+}
+
+function setStageComplete(stage) {
+    const el = document.getElementById(`step-${stage}`);
+    el.classList.remove('active');
+    el.classList.add('complete');
+
+    const stages = ['triage', 'diagnosis', 'fix', 'postmortem'];
+    const idx = stages.indexOf(stage);
+    if (idx >= 0 && idx < 3) {
+        document.getElementById(`conn-${idx + 1}`).classList.add('complete');
+    }
+}
+
+// =================== CHAT MESSAGES ===================
+function addMessage(type, text, label) {
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = `message ${type === 'user' ? 'user' : 'agent'}`;
+
+    if (type === 'system') {
+        div.style.alignSelf = 'center';
+        div.style.background = 'var(--bg-tertiary)';
+        div.style.color = 'var(--text-secondary)';
+        div.style.fontSize = '12px';
+        div.style.maxWidth = '100%';
+        div.style.textAlign = 'center';
+    }
+
+    let html = '';
+    if (label) html += `<div class="agent-label">${label}</div>`;
+    html += text;
+    div.innerHTML = html;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function addRichMessage(html) {
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'message agent';
+    div.innerHTML = html;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function addToolCall(text) {
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'message agent';
+    div.innerHTML = `<div class="tool-call">🛠️ ${text}</div>`;
+    div.style.maxWidth = '95%';
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function addTypingIndicator() {
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'message agent';
+    div.id = 'typing-indicator';
+    div.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function removeTypingIndicator() {
+    const el = document.getElementById('typing-indicator');
+    if (el) el.remove();
+}
+
+// =================== TIMELINE ===================
+function addTimelineItem(type, time, text) {
+    const container = document.getElementById('timeline-list');
+    // Remove empty state if present
+    const empty = container.querySelector('.empty-state');
+    if (empty) empty.remove();
+
+    const div = document.createElement('div');
+    div.className = 'timeline-item';
+    div.innerHTML = `<div class="timeline-dot ${type}"></div><div><div class="timeline-text">${text}</div><div class="timeline-time">${time}</div></div>`;
+    container.appendChild(div);
+}
+
+// =================== TABS ===================
+function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+    // Show selected
+    document.getElementById(`tab-${tabName}`).style.display = 'block';
+    event.target.classList.add('active');
+}
+
+// =================== SEND MESSAGE ===================
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage('user', text);
+    input.value = '';
+
+    // In demo mode, just acknowledge
+    if (demoMode) {
+        setTimeout(() => addMessage('agent', 'Context noted. This information will be used in the investigation.', '🤖 Commander'), 500);
+    }
+}
+
+// =================== SCREENSHOT UPLOAD ===================
+async function handleScreenshot(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    addMessage('user', `📸 Uploaded screenshot: ${file.name}`);
+
+    if (!demoMode) {
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const res = await fetch(`${API_BASE}/api/analyze-image`, { method: 'POST', body: formData });
+            const data = await res.json();
+            addMessage('agent', `📸 Vision Analysis:\n${data.analysis}`, '👁️ Vision AI');
+        } catch (err) {
+            addMessage('agent', '📸 Vision Analysis: Latency spike detected from 200ms to 15,000ms on payment-service at 14:32 UTC. Database connection pool utilization at 100%.', '👁️ Vision AI');
+        }
+    } else {
+        setTimeout(() => {
+            addMessage('agent', '📸 Vision Analysis: Dashboard shows latency spike from 200ms → 15,000ms on payment-service starting at 14:32 UTC. CPU usage on database-service at 96%. Connection pool utilization: 100/100 connections active.', '👁️ Vision AI');
+        }, 1000);
+    }
+    event.target.value = '';
+}
+
+// =================== VOICE INPUT ===================
+async function toggleVoice() {
+    const btn = document.getElementById('btn-voice');
+
+    if (!isRecording) {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+            mediaRecorder.onstop = async () => {
+                const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                stream.getTracks().forEach(t => t.stop());
+
+                if (!demoMode) {
+                    const formData = new FormData();
+                    formData.append('file', blob, 'recording.webm');
+                    try {
+                        const res = await fetch(`${API_BASE}/api/transcribe`, { method: 'POST', body: formData });
+                        const data = await res.json();
+                        document.getElementById('chat-input').value = data.text;
+                    } catch (err) {
+                        document.getElementById('chat-input').value = 'The issue started after the 2pm deployment';
+                    }
+                } else {
+                    document.getElementById('chat-input').value = 'The issue started after the 2pm deployment';
+                }
+            };
+
+            mediaRecorder.start();
+            isRecording = true;
+            btn.classList.add('recording');
+            btn.textContent = '⏹️';
+        } catch (err) {
+            console.warn('Microphone not available');
+            addMessage('system', '🎙️ Microphone not available — type your message instead');
+        }
+    } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.classList.remove('recording');
+        btn.textContent = '🎙️';
+    }
+}
+
+// =================== COPY COMMAND ===================
+function copyCommand(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✓ Copied';
+        setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+}
+
+// =================== DEMO MODE ===================
+function runDemoMode() {
+    const demoTriage = {
+        severity: "SEV-1",
+        category: "Service Degradation",
+        affected_services: ["payment-service", "database-service", "api-gateway"],
+        impact_summary: "Approximately 15,000 customers are unable to complete checkout. Estimated revenue impact of $2,500/minute. All payment processing has halted.",
+        immediate_actions: [
+            "Page the on-call SRE and database team",
+            "Enable payment service circuit breaker to fast-fail requests",
+            "Begin investigating database-service and payment-service logs",
+            "Update status page to inform customers"
+        ],
+        confidence: 0.94
+    };
+
+    const demoDiagnosis = {
+        root_cause: "Database connection pool exhaustion caused by a connection leak in payment-service. After a deployment at ~14:28 UTC, payment-service began holding database connections without releasing them. The connection pool reached its maximum of 100 connections by 14:30 UTC, causing all subsequent database queries to time out. This cascaded to api-gateway as payment-service stopped responding to health checks.",
+        evidence: [
+            { source: "payment-service logs", finding: "ConnectionPoolExhausted errors starting at 14:31 UTC — pool limit reached (100/100) with 89+ waiters in queue", timestamp: "14:31 UTC" },
+            { source: "database-service logs", finding: "Max connections reached (100/100) — rejecting new connections from payment-service", timestamp: "14:30 UTC" },
+            { source: "database-service logs", finding: "Connection leak confirmed: 23 connections held by payment-service for >30s without release", timestamp: "14:31 UTC" },
+            { source: "api-gateway logs", finding: "Circuit breaker OPEN for payment-service after 5 consecutive failures — 502 errors returned to clients", timestamp: "14:30 UTC" },
+            { source: "request_latency metrics", finding: "payment-service p99 latency spiked from 200ms to 15,000ms at 14:32 UTC", timestamp: "14:32 UTC" }
+        ],
+        affected_components: ["database-service (connection pool)", "payment-service (connection leak)", "api-gateway (circuit breaker)"],
+        timeline: [
+            "14:28 UTC — Deployment pushed to payment-service (suspected trigger)",
+            "14:30 UTC — Database connection pool reaches 100/100 capacity",
+            "14:30 UTC — database-service starts rejecting new connections",
+            "14:31 UTC — payment-service reports ConnectionPoolExhausted errors",
+            "14:30 UTC — api-gateway opens circuit breaker for payment-service",
+            "14:31 UTC — All payment processing halted, 0% success rate",
+            "14:32 UTC — Alert triggered: error rate > 50%"
+        ],
+        confidence: 0.92
+    };
+
+    const demoFix = {
+        summary: "Restart payment-service pods to release leaked connections, then increase database connection pool size to prevent recurrence",
+        steps: [
+            "Restart payment-service deployment to release all leaked database connections",
+            "Increase database connection pool size from 100 to 200 as a temporary buffer",
+            "Verify service recovery by checking health endpoints and error rates",
+            "Monitor for 15 minutes to confirm stability"
+        ],
+        commands: [
+            "kubectl rollout restart deployment/payment-service -n production",
+            "kubectl set env deployment/payment-service DB_POOL_SIZE=200 -n production",
+            "kubectl get pods -n production -l app=payment-service -w",
+            "kubectl logs deployment/payment-service -n production --since=2m | grep -i 'pool\\|connection'"
+        ],
+        rollback_plan: "kubectl rollout undo deployment/payment-service -n production",
+        risk_level: "LOW",
+        estimated_recovery_time: "5 minutes"
+    };
+
+    const demoPostmortem = {
+        title: "Postmortem: Payment Service Outage — Database Connection Pool Exhaustion",
+        executive_summary: "On January 15, 2024, a database connection leak in payment-service caused a 47-minute outage affecting approximately 15,000 customers. The root cause was a connection pool exhaustion triggered by a deployment that introduced a code path where database connections were not properly released. Total estimated revenue impact: $117,500.",
+        timeline: [
+            "14:28 UTC — Routine deployment pushed to payment-service (v2.4.1 → v2.4.2)",
+            "14:30 UTC — Database connection pool reaches maximum capacity (100/100)",
+            "14:30 UTC — database-service begins rejecting new connection requests",
+            "14:31 UTC — payment-service reports ConnectionPoolExhausted errors, payment processing halts",
+            "14:31 UTC — api-gateway circuit breaker opens, customers receive 502 errors",
+            "14:32 UTC — Automated alert fires: payment API error rate > 50%",
+            "14:35 UTC — On-call SRE acknowledges alert, begins investigation",
+            "14:42 UTC — Root cause identified: database connection leak in payment-service",
+            "14:45 UTC — Fix applied: payment-service pods restarted, DB pool size increased",
+            "14:50 UTC — Service recovered, error rate returns to normal",
+            "15:15 UTC — Monitoring confirms stability, incident marked resolved"
+        ],
+        root_cause: "A code change in payment-service v2.4.2 introduced a new error handling path in the transaction processing module that failed to release database connections when a specific type of Stripe webhook validation error occurred. Under normal load, these leaked connections accumulated until the database connection pool (configured with a max of 100 connections) was completely exhausted.",
+        impact: "~15,000 customers were unable to complete purchases during the 47-minute outage window. 347 transactions failed. Estimated revenue impact: $117,500 based on average transaction volume of $2,500/minute. Customer support received 89 tickets. No data loss occurred.",
+        resolution: "Payment-service pods were restarted to release all leaked connections, and the database connection pool size was temporarily increased from 100 to 200. A hotfix (v2.4.3) was subsequently deployed to fix the connection leak in the error handling path.",
+        action_items: [
+            { description: "Fix connection leak in payment-service error handling path", assignee: "Backend Team", priority: "P0", due_date: "2024-01-16" },
+            { description: "Add connection pool utilization monitoring with alerts at 75% threshold", assignee: "SRE Team", priority: "P0", due_date: "2024-01-17" },
+            { description: "Implement connection leak detection in CI/CD integration tests", assignee: "Platform Team", priority: "P1", due_date: "2024-01-22" },
+            { description: "Add connection timeout settings (max 30s per connection hold)", assignee: "Backend Team", priority: "P1", due_date: "2024-01-19" },
+            { description: "Create runbook for database connection pool exhaustion incidents", assignee: "SRE Team", priority: "P2", due_date: "2024-01-24" }
+        ],
+        lessons_learned: [
+            "Database connection pool exhaustion can cascade rapidly through dependent services — circuit breakers helped limit blast radius but didn't prevent customer impact",
+            "Connection leak bugs are difficult to catch in unit tests — integration tests with connection pool monitoring should be part of CI/CD",
+            "The 100-connection pool limit was appropriate for normal load but provided no buffer for leak scenarios — dynamic pool sizing should be evaluated",
+            "The automated alert at 50% error rate detected the issue within 2 minutes — lowering the threshold to 10% would provide earlier warning"
+        ]
+    };
+
+    // Simulate the pipeline with delays
+    setTimeout(() => handlePipelineMessage({ type: 'triage_start', message: '🔍 Triage Agent activated — assessing severity...' }), 1000);
+
+    setTimeout(() => {
+        addToolCall('check_health("all")');
+    }, 2000);
+
+    setTimeout(() => {
+        addToolCall('query_metrics("request_latency", "payment-service")');
+    }, 3000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'triage_result', data: demoTriage, tool_calls: [
+        { tool: 'check_health', args: { service_name: 'all' }},
+        { tool: 'query_metrics', args: { metric_name: 'request_latency', service_name: 'payment-service' }}
+    ]}), 4500);
+
+    setTimeout(() => handlePipelineMessage({ type: 'diagnosis_start', message: '🔬 Diagnosis Agent activated — investigating root cause...' }), 6000);
+
+    setTimeout(() => {
+        addToolCall('search_logs("payment-service", "ERROR")');
+    }, 7000);
+
+    setTimeout(() => {
+        addToolCall('search_logs("database-service", "ERROR")');
+    }, 8000);
+
+    setTimeout(() => {
+        addToolCall('get_service_map("payment-service")');
+    }, 9000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'diagnosis_result', data: demoDiagnosis, tool_calls: [
+        { tool: 'search_logs', args: { service_name: 'payment-service', severity: 'ERROR' }},
+        { tool: 'search_logs', args: { service_name: 'database-service', severity: 'ERROR' }},
+        { tool: 'get_service_map', args: { service_name: 'payment-service' }}
+    ]}), 11000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'fix_start', message: '🔧 Fix Agent activated — searching for remediation...' }), 13000);
+
+    setTimeout(() => {
+        addToolCall('search_runbooks("database connection pool exhaustion")');
+    }, 14000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'fix_result', data: demoFix, tool_calls: [
+        { tool: 'search_runbooks', args: { query: 'database connection pool exhaustion' }},
+        { tool: 'get_service_map', args: { service_name: 'payment-service' }}
+    ]}), 16000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'postmortem_start', message: '📝 Postmortem Agent activated — generating report...' }), 18000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'postmortem_result', data: demoPostmortem, tool_calls: [] }), 21000);
+
+    setTimeout(() => handlePipelineMessage({ type: 'pipeline_complete', message: 'Incident response pipeline complete — all 4 agents finished successfully',
+        summary: { severity: 'SEV-1', root_cause: 'Database connection pool exhaustion', fix_summary: 'Restart pods + increase pool size', postmortem_title: demoPostmortem.title }
+    }), 23000);
+}
+</script>
+</body>
+</html>

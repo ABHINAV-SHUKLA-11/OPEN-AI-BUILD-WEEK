@@ -1,0 +1,30 @@
+2024-01-15 14:20:02 INFO  [payment-service] Processing payment txn_8a3f2 for user_1042 amount=$149.99 - SUCCESS
+2024-01-15 14:20:08 INFO  [payment-service] Processing payment txn_9b4e1 for user_2871 amount=$29.99 - SUCCESS
+2024-01-15 14:20:22 INFO  [payment-service] Processing payment txn_1c5d3 for user_0583 amount=$499.00 - SUCCESS
+2024-01-15 14:22:10 INFO  [payment-service] Processing refund ref_2d6e4 for user_1042 amount=$149.99 - SUCCESS
+2024-01-15 14:25:30 INFO  [payment-service] Processing payment txn_3e7f5 for user_3294 amount=$79.50 - SUCCESS
+2024-01-15 14:27:15 INFO  [payment-service] DB connection pool stats: active=45/100, idle=55, waiters=0
+2024-01-15 14:28:30 INFO  [payment-service] Processing payment txn_4f8g6 for user_4501 amount=$199.99 - SUCCESS
+2024-01-15 14:29:45 INFO  [payment-service] Processing payment txn_5g9h7 for user_1893 amount=$34.99 - SUCCESS
+2024-01-15 14:30:01 WARN  [payment-service] DB connection pool stats: active=92/100, idle=8, waiters=12
+2024-01-15 14:30:05 WARN  [payment-service] Slow DB query: SELECT * FROM transactions WHERE user_id=? - took 3200ms (threshold: 500ms)
+2024-01-15 14:30:10 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 23 waiters in queue
+2024-01-15 14:30:12 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 31 waiters in queue
+2024-01-15 14:30:15 ERROR [payment-service] Failed to process payment txn_6h0i8 for user_5612 - DatabaseConnectionError: connection pool exhausted
+2024-01-15 14:30:18 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 47 waiters in queue
+2024-01-15 14:30:20 WARN  [payment-service] Thread pool saturation: 48/50 threads busy, all waiting for DB connections
+2024-01-15 14:30:22 ERROR [payment-service] Failed to process payment txn_7i1j9 for user_3847 - DatabaseConnectionError: connection pool exhausted
+2024-01-15 14:30:25 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 58 waiters in queue
+2024-01-15 14:30:28 ERROR [payment-service] Health check endpoint /health returning 503 - unable to verify DB connectivity
+2024-01-15 14:30:30 ERROR [payment-service] Failed to process payment txn_8j2k0 for user_9201 - DatabaseConnectionError: connection pool exhausted
+2024-01-15 14:30:33 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 72 waiters in queue
+2024-01-15 14:30:35 WARN  [payment-service] Thread pool SATURATED: 50/50 threads busy - rejecting new requests
+2024-01-15 14:30:38 ERROR [payment-service] Request queue overflow - dropping incoming requests. Queue size: 150 (max: 100)
+2024-01-15 14:30:40 ERROR [payment-service] Failed to process payment txn_9k3l1 for user_6734 - ServiceUnavailableError: thread pool exhausted
+2024-01-15 14:30:45 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 89 waiters in queue
+2024-01-15 14:30:50 ERROR [payment-service] CRITICAL: All payment processing halted. 0 transactions processed in last 60 seconds.
+2024-01-15 14:31:00 ERROR [payment-service] DB connection leak detected: 23 connections held > 30s without release
+2024-01-15 14:31:05 ERROR [payment-service] ConnectionPoolExhausted: Cannot acquire connection - pool limit reached (100/100), 104 waiters in queue
+2024-01-15 14:31:10 ERROR [payment-service] Revenue impact estimate: ~$2,500/minute based on average transaction volume
+2024-01-15 14:31:30 ERROR [payment-service] Failed transactions in last 5 minutes: 347. Success rate: 0.0%
+2024-01-15 14:31:45 ERROR [payment-service] ALERT: payment-service is DOWN. All endpoints returning 503.

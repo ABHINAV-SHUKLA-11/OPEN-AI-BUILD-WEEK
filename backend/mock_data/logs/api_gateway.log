@@ -1,0 +1,30 @@
+2024-01-15 14:20:01 INFO  [api-gateway] GET /api/products 200 45ms
+2024-01-15 14:20:03 INFO  [api-gateway] POST /api/orders 200 120ms
+2024-01-15 14:20:05 INFO  [api-gateway] GET /api/users/profile 200 32ms
+2024-01-15 14:20:08 INFO  [api-gateway] POST /api/payments/charge 200 340ms
+2024-01-15 14:20:12 INFO  [api-gateway] GET /api/inventory/check 200 28ms
+2024-01-15 14:20:15 INFO  [api-gateway] POST /api/orders 200 115ms
+2024-01-15 14:20:18 INFO  [api-gateway] GET /api/products/search?q=laptop 200 67ms
+2024-01-15 14:20:22 INFO  [api-gateway] POST /api/payments/charge 200 298ms
+2024-01-15 14:25:01 INFO  [api-gateway] GET /api/health 200 5ms
+2024-01-15 14:25:30 INFO  [api-gateway] POST /api/payments/charge 200 310ms
+2024-01-15 14:28:01 INFO  [api-gateway] GET /api/products 200 42ms
+2024-01-15 14:29:45 INFO  [api-gateway] POST /api/orders 200 135ms
+2024-01-15 14:30:01 WARN  [api-gateway] POST /api/payments/charge 504 5003ms - upstream timeout from payment-service
+2024-01-15 14:30:05 WARN  [api-gateway] POST /api/payments/charge 504 5001ms - upstream timeout from payment-service
+2024-01-15 14:30:12 ERROR [api-gateway] POST /api/payments/charge 502 1ms - connection refused to payment-service:8081
+2024-01-15 14:30:15 ERROR [api-gateway] POST /api/payments/charge 502 1ms - connection refused to payment-service:8081
+2024-01-15 14:30:18 WARN  [api-gateway] Circuit breaker OPEN for payment-service - 5 consecutive failures
+2024-01-15 14:30:22 ERROR [api-gateway] POST /api/orders 500 2ms - downstream dependency payment-service unavailable
+2024-01-15 14:30:25 ERROR [api-gateway] POST /api/payments/charge 502 0ms - circuit breaker open for payment-service
+2024-01-15 14:30:30 ERROR [api-gateway] POST /api/orders 500 1ms - downstream dependency payment-service unavailable
+2024-01-15 14:30:35 WARN  [api-gateway] Health check FAILED for payment-service - connection refused
+2024-01-15 14:30:40 ERROR [api-gateway] POST /api/payments/charge 502 0ms - circuit breaker open for payment-service
+2024-01-15 14:30:45 ERROR [api-gateway] POST /api/payments/charge 502 0ms - circuit breaker open for payment-service
+2024-01-15 14:31:00 ERROR [api-gateway] POST /api/orders 500 2ms - downstream dependency payment-service unavailable
+2024-01-15 14:31:05 ERROR [api-gateway] Error rate for payment-service exceeded threshold: 95.2% (threshold: 10%)
+2024-01-15 14:31:10 WARN  [api-gateway] 127 requests queued for payment-service - all returning 502
+2024-01-15 14:31:15 ERROR [api-gateway] POST /api/payments/charge 502 0ms - circuit breaker open for payment-service
+2024-01-15 14:31:30 ERROR [api-gateway] POST /api/payments/refund 502 0ms - circuit breaker open for payment-service
+2024-01-15 14:31:45 WARN  [api-gateway] Customer-facing error rate: 52.3% across all endpoints
+2024-01-15 14:32:00 ERROR [api-gateway] ALERT TRIGGERED: payment-service error rate > 50% for 2 minutes

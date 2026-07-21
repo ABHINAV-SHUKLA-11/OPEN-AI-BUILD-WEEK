@@ -1,0 +1,30 @@
+2024-01-15 14:20:01 INFO  [database-service] Query executed: SELECT * FROM products LIMIT 50 - 12ms, rows=50
+2024-01-15 14:20:03 INFO  [database-service] Query executed: INSERT INTO orders (...) - 8ms, rows_affected=1
+2024-01-15 14:20:05 INFO  [database-service] Query executed: SELECT * FROM users WHERE id=1042 - 3ms, rows=1
+2024-01-15 14:20:08 INFO  [database-service] Query executed: INSERT INTO transactions (...) - 15ms, rows_affected=1
+2024-01-15 14:22:10 INFO  [database-service] Query executed: UPDATE transactions SET status='refunded' - 6ms, rows_affected=1
+2024-01-15 14:25:01 INFO  [database-service] Connection pool stats: active=42/100, idle=58, max=100
+2024-01-15 14:27:15 INFO  [database-service] Connection pool stats: active=45/100, idle=55, max=100
+2024-01-15 14:28:30 INFO  [database-service] Query executed: INSERT INTO transactions (...) - 18ms, rows_affected=1
+2024-01-15 14:29:30 WARN  [database-service] Slow query detected: SELECT t.*, u.email FROM transactions t JOIN users u ON t.user_id=u.id WHERE t.created_at > '2024-01-14' - 2847ms
+2024-01-15 14:29:45 WARN  [database-service] Connection pool stats: active=78/100, idle=22, max=100 - WARNING: pool utilization above 75%
+2024-01-15 14:30:00 WARN  [database-service] Connection pool stats: active=95/100, idle=5, max=100 - CRITICAL: pool nearly exhausted
+2024-01-15 14:30:05 ERROR [database-service] Connection pool stats: active=100/100, idle=0, max=100 - EXHAUSTED: no available connections
+2024-01-15 14:30:08 ERROR [database-service] Max connections reached (100/100) - rejecting new connection request from payment-service
+2024-01-15 14:30:10 ERROR [database-service] Max connections reached (100/100) - rejecting new connection request from payment-service
+2024-01-15 14:30:12 ERROR [database-service] Max connections reached (100/100) - 15 connection requests queued
+2024-01-15 14:30:15 WARN  [database-service] Lock contention detected: 12 queries waiting for row locks on transactions table
+2024-01-15 14:30:18 ERROR [database-service] Max connections reached (100/100) - 28 connection requests queued
+2024-01-15 14:30:20 ERROR [database-service] Connection timeout: request from payment-service waited 5000ms - connection not available
+2024-01-15 14:30:22 WARN  [database-service] Deadlock detected and resolved: transactions table - 2 queries rolled back
+2024-01-15 14:30:25 ERROR [database-service] Max connections reached (100/100) - 45 connection requests queued
+2024-01-15 14:30:28 ERROR [database-service] Connection timeout: request from payment-service waited 5000ms - connection not available
+2024-01-15 14:30:30 WARN  [database-service] Long-running queries detected: 23 queries running > 10s - possible connection leak
+2024-01-15 14:30:35 ERROR [database-service] Max connections reached (100/100) - 67 connection requests queued, oldest waiting 35s
+2024-01-15 14:30:40 ERROR [database-service] CRITICAL: Database connection pool completely saturated. No queries being processed.
+2024-01-15 14:30:45 ERROR [database-service] Connection leak confirmed: 23 connections held by payment-service for > 30s without release
+2024-01-15 14:31:00 ERROR [database-service] Disk I/O spike: write throughput 450MB/s (normal: 50MB/s) - WAL file growing
+2024-01-15 14:31:05 ERROR [database-service] Max connections reached (100/100) - 89 connection requests queued
+2024-01-15 14:31:10 ERROR [database-service] ALERT: database-service connection pool exhausted for > 60 seconds
+2024-01-15 14:31:30 WARN  [database-service] user-service and inventory-service queries also affected - degraded performance
+2024-01-15 14:31:45 ERROR [database-service] System health: CRITICAL - all connection slots occupied, 104 requests in queue
